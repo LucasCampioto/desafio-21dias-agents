@@ -6,14 +6,14 @@ from fastapi import FastAPI
 logger = logging.getLogger(__name__)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+def _load_routes(app: FastAPI) -> None:
     try:
-        from routes import chat, evolution, internal
+        from routes import chat, evolution, internal, objectives
 
         app.include_router(chat.router)
         app.include_router(evolution.router)
         app.include_router(internal.router)
+        app.include_router(objectives.router)
         app.state.routes_loaded = True
         app.state.routes_error = None
         logger.info("Agent routes loaded")
@@ -21,10 +21,17 @@ async def lifespan(app: FastAPI):
         app.state.routes_loaded = False
         app.state.routes_error = str(exc)
         logger.exception("Failed to load agent routes: %s", exc)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if not getattr(app.state, "routes_loaded", False):
+        _load_routes(app)
     yield
 
 
 app = FastAPI(title="Quantum Journal Agents", version="0.1.0", lifespan=lifespan)
+_load_routes(app)
 
 
 @app.get("/health")
