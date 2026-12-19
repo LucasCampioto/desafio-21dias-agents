@@ -1,10 +1,12 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
 class ObjectiveAnswer(BaseModel):
     id: str = Field(..., min_length=1, max_length=80)
     question: str = Field(..., min_length=1, max_length=360)
-    answer: str = Field(..., min_length=1, max_length=600)
+    answer: str = Field(..., min_length=1, max_length=1500)
 
 
 class ObjectivePlanStep(BaseModel):
@@ -17,7 +19,7 @@ class ObjectivePlanStep(BaseModel):
 
 class ObjectiveStepGuideRequest(BaseModel):
     userId: str = Field(..., min_length=1)
-    goal: str = Field(..., min_length=3, max_length=240)
+    goal: str = Field(..., min_length=3, max_length=1000)
     objectiveTitle: str = Field(default="", max_length=120)
     answers: list[ObjectiveAnswer] = Field(default_factory=list, max_length=8)
     step: ObjectivePlanStep
@@ -29,7 +31,7 @@ class ObjectiveStepGuideResponse(BaseModel):
 
 class ObjectiveIntakeRequest(BaseModel):
     userId: str = Field(..., min_length=1)
-    goal: str = Field(..., min_length=3, max_length=240)
+    goal: str = Field(..., min_length=3, max_length=1000)
 
 
 class ObjectiveIntakeResponse(BaseModel):
@@ -39,7 +41,7 @@ class ObjectiveIntakeResponse(BaseModel):
 
 class ObjectivePlanRequest(BaseModel):
     userId: str = Field(..., min_length=1)
-    goal: str = Field(..., min_length=3, max_length=240)
+    goal: str = Field(..., min_length=3, max_length=1000)
     answers: list[ObjectiveAnswer] = Field(..., min_length=4, max_length=8)
 
 
@@ -65,15 +67,43 @@ class ObjectiveEventItem(BaseModel):
     createdAt: str | None = None
 
 
+class CharacterTrait(BaseModel):
+    id: str = Field(..., min_length=1, max_length=80)
+    title: str = Field(..., min_length=1, max_length=60)
+    detail: str = Field(default="", max_length=200)
+
+
+class CharacterHabit(BaseModel):
+    id: str = Field(..., min_length=1, max_length=80)
+    text: str = Field(..., min_length=1, max_length=160)
+    kind: Literal["do", "avoid"] = "do"
+    traitId: str = Field(default="", max_length=80)
+
+
+class ObjectiveCharacterRequest(BaseModel):
+    userId: str = Field(..., min_length=1)
+    goal: str = Field(..., min_length=3, max_length=1000)
+    objectiveTitle: str = Field(default="", max_length=120)
+    targetDescription: str = Field(default="", max_length=300)
+    answers: list[ObjectiveAnswer] = Field(default_factory=list, max_length=8)
+
+
+class ObjectiveCharacterResponse(BaseModel):
+    summary: str = Field(..., min_length=1, max_length=320)
+    traits: list[CharacterTrait] = Field(..., min_length=3, max_length=6)
+    habits: list[CharacterHabit] = Field(..., min_length=3, max_length=8)
+
+
 class ObjectiveSnapshot(BaseModel):
     title: str = Field(..., min_length=1, max_length=120)
-    goal: str = Field(..., min_length=1, max_length=240)
+    goal: str = Field(..., min_length=1, max_length=1000)
     targetDescription: str = Field(default="", max_length=300)
     strategySummary: str = Field(default="", max_length=320)
     nextAction: str = Field(default="", max_length=220)
     alignmentMessage: str = Field(default="", max_length=320)
     lastStatus: str | None = Field(default=None, max_length=40)
     plan: list[ObjectivePlanStep] = Field(default_factory=list)
+    characterSummary: str = Field(default="", max_length=320)
 
 
 class ObjectiveRealignCheckIn(BaseModel):

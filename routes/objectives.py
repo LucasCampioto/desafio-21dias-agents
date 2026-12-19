@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from config import verify_api_key
 from schemas.objectives import (
+    ObjectiveCharacterRequest,
+    ObjectiveCharacterResponse,
     ObjectiveIntakeRequest,
     ObjectiveIntakeResponse,
     ObjectivePlanRequest,
@@ -12,6 +14,7 @@ from schemas.objectives import (
     ObjectiveStepGuideResponse,
 )
 from services.objective_coach import (
+    generate_objective_character,
     generate_objective_intake,
     generate_objective_plan,
     generate_objective_realign,
@@ -51,3 +54,11 @@ async def objective_realign(body: ObjectiveRealignRequest, _: str = Depends(veri
         return generate_objective_realign(body)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Objective realign error: {exc}") from exc
+
+
+@router.post("/character", response_model=ObjectiveCharacterResponse)
+async def objective_character(body: ObjectiveCharacterRequest, _: str = Depends(verify_api_key)):
+    try:
+        return generate_objective_character(body)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Objective character error: {exc}") from exc
