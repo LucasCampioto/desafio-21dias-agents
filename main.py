@@ -8,12 +8,13 @@ logger = logging.getLogger(__name__)
 
 def _load_routes(app: FastAPI) -> None:
     try:
-        from routes import chat, evolution, internal, objectives
+        from routes import chat, evolution, internal, objectives, reminders
 
         app.include_router(chat.router)
         app.include_router(evolution.router)
         app.include_router(internal.router)
         app.include_router(objectives.router)
+        app.include_router(reminders.router)
         app.state.routes_loaded = True
         app.state.routes_error = None
         logger.info("Agent routes loaded")
